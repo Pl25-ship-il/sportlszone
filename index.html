@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportZone - אתר הספורט שלך</title>
+    <link rel="stylesheet" href="styles.css/styles.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+    <div class="header-inner">
+        <div class="logo">⚽ SportZone</div>
+        <nav class="main-nav">
+            <a href="index.html" class="active">ראשי</a>
+            <a href="#categories">קטגוריות</a>
+            <a href="#videos">סרטונים</a>
+            <a href="#nutrition">תזונה</a>
+            <a href="calculator.html">מחשבון קלוריות</a>
+            <a href="about.html">אודות</a>
+        </nav>
+        <div class="header-actions">
+            <span id="user-status"></span>
+            <a href="login.html" class="btn-login" id="login-btn">כניסה</a>
+            <a href="admin.html" class="btn-admin" id="admin-btn" style="display:none">פאנל ניהול</a>
+            <button class="btn-logout" id="logout-btn" style="display:none" onclick="logout()">יציאה</button>
+        </div>
+    </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>ברוכים הבאים ל-SportZone</h1>
+        <p>הפלטפורמה המובילה לספורטאים ומאמנים בישראל</p>
+        <a href="#categories" class="btn-primary">גלה קטגוריות</a>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="section" id="categories">
+    <h2 class="section-title">קטגוריות ספורט</h2>
+    <div class="categories-grid">
+        <div class="category-card" onclick="filterByCategory('כדורגל')">
+            <div class="cat-icon">⚽</div>
+            <h3>כדורגל</h3>
+            <p>מאמנים וטכנאים</p>
+        </div>
+        <div class="category-card" onclick="filterByCategory('כדורסל')">
+            <div class="cat-icon">🏀</div>
+            <h3>כדורסל</h3>
+            <p>מאמנים וטכנאים</p>
+        </div>
+        <div class="category-card" onclick="filterByCategory('טניס')">
+            <div class="cat-icon">🎾</div>
+            <h3>טניס</h3>
+            <p>מאמנים וטכנאים</p>
+        </div>
+        <div class="category-card" onclick="filterByCategory('שחייה')">
+            <div class="cat-icon">🏊</div>
+            <h3>שחייה</h3>
+            <p>מאמנים וטכנאים</p>
+        </div>
+        <div class="category-card" onclick="filterByCategory('ריצה')">
+            <div class="cat-icon">🏃</div>
+            <h3>ריצה</h3>
+            <p>מאמנים וטכנאים</p>
+        </div>
+        <div class="category-card" onclick="filterByCategory('MMA')">
+            <div class="cat-icon">🥊</div>
+            <h3>MMA</h3>
+            <p>מאמנים וטכנאים</p>
+        </div>
+    </div>
+</section>
+
+<!-- Trainers -->
+<section class="section" id="trainers">
+    <h2 class="section-title">מאמנים וטכנאים <span id="filter-label"></span></h2>
+    <div class="trainers-grid" id="trainers-grid">
+        <!-- מאוכלס מ-JS -->
+    </div>
+    <p id="no-trainers" style="display:none; text-align:center; color:#888;">אין מאמנים בקטגוריה זו עדיין.</p>
+</section>
+
+<!-- Videos -->
+<section class="section" id="videos">
+    <h2 class="section-title">סרטונים</h2>
+    <div class="videos-grid" id="videos-grid">
+        <!-- מאוכלס מ-JS -->
+    </div>
+    <p id="no-videos" style="display:none; text-align:center; color:#888;">אין סרטונים עדיין.</p>
+</section>
+
+<!-- Nutrition Section -->
+<section class="section" id="nutrition">
+    <h2 class="section-title">🥗 אזור תזונה</h2>
+
+    <h3 class="subsection-title">תזונאים</h3>
+    <div class="trainers-grid" id="nutritionists-grid"></div>
+
+    <h3 class="subsection-title" style="margin-top:40px;">מתכונים בריאים</h3>
+    <div class="recipes-grid" id="recipes-grid"></div>
+
+    <h3 class="subsection-title" style="margin-top:40px;">תפריטי תזונה</h3>
+    <div class="menus-grid" id="menus-grid"></div>
+</section>
+
+<footer class="site-footer">
+    <p>SportZone &copy; 2026 | כל הזכויות שמורות</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

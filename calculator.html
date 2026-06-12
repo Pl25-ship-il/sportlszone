@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחשבון קלוריות - SportZone</title>
+    <link rel="stylesheet" href="styles.css/styles.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <div class="logo"><a href="index.html" style="color:inherit;text-decoration:none">⚽ SportZone</a></div>
+        <nav class="main-nav">
+            <a href="index.html">ראשי</a>
+            <a href="index.html#nutrition">תזונה</a>
+            <a href="calculator.html" class="active">מחשבון קלוריות</a>
+        </nav>
+        <div class="header-actions">
+            <span id="user-status"></span>
+            <a href="login.html" class="btn-login" id="login-btn">כניסה</a>
+            <a href="admin.html" class="btn-admin" id="admin-btn" style="display:none">פאנל ניהול</a>
+            <button class="btn-logout" id="logout-btn" style="display:none" onclick="logout()">יציאה</button>
+        </div>
+    </div>
+</header>
+
+<section class="section" style="max-width:600px;">
+    <h2 class="section-title">🔥 מחשבון קלוריות יומי</h2>
+    <p style="color:#666; margin-bottom:24px;">מחשב את צריכת הקלוריות היומית המומלצת לפי המידות והמטרה שלך</p>
+
+    <div class="calc-form">
+        <div class="calc-row">
+            <div class="calc-field">
+                <label>מגדר</label>
+                <select id="calc-gender">
+                    <option value="male">זכר</option>
+                    <option value="female">נקבה</option>
+                </select>
+            </div>
+            <div class="calc-field">
+                <label>גיל (שנים)</label>
+                <input type="number" id="calc-age" placeholder="25" min="10" max="100">
+            </div>
+        </div>
+        <div class="calc-row">
+            <div class="calc-field">
+                <label>משקל (ק"ג)</label>
+                <input type="number" id="calc-weight" placeholder="70" min="30" max="250">
+            </div>
+            <div class="calc-field">
+                <label>גובה (ס"מ)</label>
+                <input type="number" id="calc-height" placeholder="175" min="100" max="250">
+            </div>
+        </div>
+        <div class="calc-field">
+            <label>רמת פעילות</label>
+            <select id="calc-activity">
+                <option value="1.2">יושבני (ללא פעילות)</option>
+                <option value="1.375">קל (1-3 פעמים בשבוע)</option>
+                <option value="1.55" selected>בינוני (3-5 פעמים בשבוע)</option>
+                <option value="1.725">פעיל מאוד (6-7 פעמים בשבוע)</option>
+                <option value="1.9">ספורטאי (אימונים כפולים)</option>
+            </select>
+        </div>
+        <div class="calc-field">
+            <label>מטרה</label>
+            <select id="calc-goal">
+                <option value="lose">ירידה במשקל</option>
+                <option value="maintain" selected>שמירה על משקל</option>
+                <option value="gain">עלייה במסת שריר</option>
+            </select>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%; margin-top:8px;" onclick="calcCalories()">חשב</button>
+    </div>
+
+    <div id="calc-result" style="display:none; margin-top:28px;"></div>
+</section>
+
+<footer class="site-footer">
+    <p>SportZone &copy; 2026 | כל הזכויות שמורות</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

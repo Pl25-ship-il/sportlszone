@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פאנל ניהול - SportZone</title>
+    <link rel="stylesheet" href="styles.css/styles.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <div class="logo"><a href="index.html" style="color:inherit;text-decoration:none">⚽ SportZone</a></div>
+        <div class="header-actions">
+            <span id="admin-name" style="color:#ffd700; font-weight:bold;"></span>
+            <button class="btn-logout" onclick="logout()">יציאה</button>
+        </div>
+    </div>
+</header>
+
+<div class="admin-page">
+    <aside class="admin-sidebar">
+        <h3>ניהול</h3>
+        <ul>
+            <li><a href="#" onclick="showTab('trainers')" class="active-tab" id="tab-trainers">👤 מאמנים</a></li>
+            <li><a href="#" onclick="showTab('videos')" id="tab-videos">🎬 סרטונים</a></li>
+            <li><a href="#" onclick="showTab('embed')" id="tab-embed">🔗 הטמעת תוכן</a></li>
+            <li><a href="#" onclick="showTab('nutritionists')" id="tab-nutritionists">🥗 תזונאים</a></li>
+            <li><a href="#" onclick="showTab('recipes')" id="tab-recipes">🍽️ מתכונים</a></li>
+            <li><a href="#" onclick="showTab('menus')" id="tab-menus">📋 תפריטים</a></li>
+            <li><a href="#" onclick="showTab('users')" id="tab-users">👥 משתמשים</a></li>
+        </ul>
+    </aside>
+
+    <main class="admin-main">
+
+        <!-- מאמנים -->
+        <div id="panel-trainers">
+            <h2>הוספת מאמן / טכנאי</h2>
+            <div class="admin-form">
+                <label>שם מלא</label>
+                <input type="text" id="trainer-name" placeholder="שם המאמן">
+                <label>קטגוריית ספורט</label>
+                <select id="trainer-category">
+                    <option value="כדורגל">⚽ כדורגל</option>
+                    <option value="כדורסל">🏀 כדורסל</option>
+                    <option value="טניס">🎾 טניס</option>
+                    <option value="שחייה">🏊 שחייה</option>
+                    <option value="ריצה">🏃 ריצה</option>
+                    <option value="MMA">🥊 MMA</option>
+                </select>
+                <label>תיאור קצר</label>
+                <textarea id="trainer-bio" placeholder="ניסיון, הישגים..." rows="3"></textarea>
+                <label>טלפון ליצירת קשר</label>
+                <input type="text" id="trainer-phone" placeholder="050-0000000">
+                <button class="btn-primary" onclick="addTrainer()">הוסף מאמן</button>
+            </div>
+
+            <h3 style="margin-top:32px;">מאמנים קיימים</h3>
+            <div id="admin-trainers-list"></div>
+        </div>
+
+        <!-- סרטונים -->
+        <div id="panel-videos" style="display:none">
+            <h2>העלאת סרטון</h2>
+            <div class="admin-form">
+                <label>כותרת הסרטון</label>
+                <input type="text" id="video-title" placeholder="כותרת">
+                <label>קטגוריה</label>
+                <select id="video-category">
+                    <option value="כדורגל">⚽ כדורגל</option>
+                    <option value="כדורסל">🏀 כדורסל</option>
+                    <option value="טניס">🎾 טניס</option>
+                    <option value="שחייה">🏊 שחייה</option>
+                    <option value="ריצה">🏃 ריצה</option>
+                    <option value="MMA">🥊 MMA</option>
+                </select>
+                <label>בחר קובץ וידאו מהמחשב</label>
+                <input type="file" id="video-file" accept="video/*">
+                <button class="btn-primary" onclick="uploadVideo()">העלה סרטון</button>
+            </div>
+            <div id="admin-videos-list" style="margin-top:24px;"></div>
+        </div>
+
+        <!-- הטמעת תוכן -->
+        <div id="panel-embed" style="display:none">
+            <h2>הטמעת תוכן מאתרים אחרים</h2>
+            <div class="admin-form">
+                <label>כותרת</label>
+                <input type="text" id="embed-title" placeholder="שם התוכן">
+                <label>קישור YouTube / אתר אחר</label>
+                <input type="text" id="embed-url" placeholder="https://www.youtube.com/watch?v=...">
+                <small style="color:#888;">תומך ב-YouTube, Vimeo, ואתרים אחרים</small>
+                <button class="btn-primary" style="margin-top:12px;" onclick="addEmbed()">הוסף תוכן</button>
+            </div>
+            <div id="admin-embed-list" style="margin-top:24px;"></div>
+        </div>
+
+        <!-- תזונאים -->
+        <div id="panel-nutritionists" style="display:none">
+            <h2>הוספת תזונאי</h2>
+            <div class="admin-form">
+                <label>שם מלא</label>
+                <input type="text" id="nut-name" placeholder="שם התזונאי">
+                <label>התמחות</label>
+                <input type="text" id="nut-spec" placeholder="לדוגמה: ירידה במשקל, ספורטאים...">
+                <label>תיאור קצר</label>
+                <textarea id="nut-bio" placeholder="ניסיון והישגים..." rows="3"></textarea>
+                <label>טלפון</label>
+                <input type="text" id="nut-phone" placeholder="050-0000000">
+                <button class="btn-primary" onclick="addNutritionist()">הוסף תזונאי</button>
+            </div>
+            <h3 style="margin-top:32px;">תזונאים קיימים</h3>
+            <div id="admin-nutritionists-list"></div>
+        </div>
+
+        <!-- מתכונים -->
+        <div id="panel-recipes" style="display:none">
+            <h2>הוספת מתכון</h2>
+            <div class="admin-form">
+                <label>שם המתכון</label>
+                <input type="text" id="recipe-title" placeholder="שם המתכון">
+                <label>קטגוריה</label>
+                <select id="recipe-category">
+                    <option value="ארוחת בוקר">ארוחת בוקר</option>
+                    <option value="ארוחת צהריים">ארוחת צהריים</option>
+                    <option value="ארוחת ערב">ארוחת ערב</option>
+                    <option value="חטיף בריא">חטיף בריא</option>
+                    <option value="שייק חלבון">שייק חלבון</option>
+                </select>
+                <label>קלוריות למנה</label>
+                <input type="number" id="recipe-cal" placeholder="לדוגמה: 450">
+                <label>מרכיבים</label>
+                <textarea id="recipe-ingredients" placeholder="פרט את המרכיבים..." rows="3"></textarea>
+                <label>אופן הכנה</label>
+                <textarea id="recipe-instructions" placeholder="שלבי הכנה..." rows="4"></textarea>
+                <button class="btn-primary" onclick="addRecipe()">הוסף מתכון</button>
+            </div>
+            <h3 style="margin-top:32px;">מתכונים קיימים</h3>
+            <div id="admin-recipes-list"></div>
+        </div>
+
+        <!-- תפריטים -->
+        <div id="panel-menus" style="display:none">
+            <h2>הוספת תפריט תזונה</h2>
+            <div class="admin-form">
+                <label>שם התפריט</label>
+                <input type="text" id="menu-title" placeholder="לדוגמה: תפריט שבועי לירידה במשקל">
+                <label>מטרה</label>
+                <select id="menu-goal">
+                    <option value="lose">ירידה במשקל</option>
+                    <option value="maintain">שמירה על משקל</option>
+                    <option value="gain">עלייה במסת שריר</option>
+                </select>
+                <label>תוכן התפריט</label>
+                <textarea id="menu-content" placeholder="ראשון: בוקר - שיבולת שועל...&#10;צהריים - חזה עוף עם אורז...&#10;ערב - סלט טונה..." rows="8"></textarea>
+                <button class="btn-primary" onclick="addMenu()">הוסף תפריט</button>
+            </div>
+            <h3 style="margin-top:32px;">תפריטים קיימים</h3>
+            <div id="admin-menus-list"></div>
+        </div>
+
+        <!-- משתמשים -->
+        <div id="panel-users" style="display:none">
+            <h2>ניהול משתמשים</h2>
+            <div id="users-list"></div>
+        </div>
+
+    </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+function showTab(tab) {
+    ['trainers','videos','embed','nutritionists','recipes','menus','users'].forEach(t => {
+        document.getElementById('panel-' + t).style.display = 'none';
+        document.getElementById('tab-' + t).classList.remove('active-tab');
+    });
+    document.getElementById('panel-' + tab).style.display = 'block';
+    document.getElementById('tab-' + tab).classList.add('active-tab');
+
+    if (tab === 'trainers') renderAdminTrainers();
+    if (tab === 'videos') renderAdminVideos();
+    if (tab === 'embed') renderAdminEmbeds();
+    if (tab === 'nutritionists') renderAdminNutritionists();
+    if (tab === 'recipes') renderAdminRecipes();
+    if (tab === 'menus') renderAdminMenus();
+    if (tab === 'users') renderUsers();
+}
+
+window.onload = function() {
+    checkAdminAccess();
+    renderAdminTrainers();
+};
+</script>
+</body>
+</html>
