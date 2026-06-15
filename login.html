@@ -67,10 +67,15 @@
 function showRegister() {
     document.getElementById('login-form').style.display = 'none';
     document.getElementById('register-form').style.display = 'block';
+    document.querySelector('.auth-box h2').textContent = 'הרשמה לאתר';
 }
 function showLogin() {
     document.getElementById('register-form').style.display = 'none';
     document.getElementById('login-form').style.display = 'block';
+    document.querySelector('.auth-box h2').textContent = 'כניסה לאתר';
+}
+if (new URLSearchParams(window.location.search).get('register') === '1') {
+    showRegister();
 }
 </script>
 </body>

@@ -43,6 +43,17 @@ body {
 .header-actions span { color: #aaa; font-size: 14px; }
 
 /* ===== BUTTONS ===== */
+.btn-register {
+    background: #ffd700;
+    color: #1a1a2e;
+    padding: 6px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+.btn-register:hover { background: #f0c800; }
 .btn-login {
     background: transparent;
     border: 1px solid #ffd700;
@@ -283,6 +294,96 @@ body {
 .users-table th { background: #1a1a2e; color: #ffd700; padding: 12px 16px; text-align: right; }
 .users-table td { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; }
 .users-table tr:last-child td { border-bottom: none; }
+
+/* ===== WORKOUT PLANS ===== */
+.workout-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.filter-btn {
+    background: #fff;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #444;
+}
+.filter-btn:hover, .filter-btn.active {
+    background: #1a1a2e;
+    border-color: #1a1a2e;
+    color: #ffd700;
+}
+#workouts-grid { display: flex; flex-direction: column; gap: 16px; }
+.workout-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+}
+.workout-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.13); }
+.workout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 20px 24px 12px;
+}
+.workout-header h3 { font-size: 18px; color: #1a1a2e; margin-bottom: 4px; }
+.workout-desc { font-size: 13px; color: #777; max-width: 600px; }
+.level-badge {
+    background: #eaf4fb;
+    color: #2980b9;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+.workout-toggle-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+    padding: 8px;
+    border-top: 1px solid #f0f0f0;
+}
+.workout-details { padding: 0 24px 20px; }
+.workout-day {
+    margin-bottom: 20px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.workout-day h4 {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #ffd700;
+    padding: 10px 16px;
+    font-size: 14px;
+}
+.exercise-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.exercise-table th {
+    background: #f8f9fa;
+    color: #555;
+    padding: 8px 12px;
+    text-align: right;
+    font-weight: bold;
+    border-bottom: 1px solid #eee;
+}
+.exercise-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #f5f5f5;
+    color: #444;
+}
+.exercise-table tr:last-child td { border-bottom: none; }
+.exercise-table tr:nth-child(even) { background: #fafafa; }
 
 /* ===== SUBSECTION ===== */
 .subsection-title {

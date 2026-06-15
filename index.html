@@ -16,12 +16,14 @@
             <a href="index.html" class="active">ראשי</a>
             <a href="#categories">קטגוריות</a>
             <a href="#videos">סרטונים</a>
+            <a href="#workouts">תוכניות אימון</a>
             <a href="#nutrition">תזונה</a>
             <a href="calculator.html">מחשבון קלוריות</a>
             <a href="about.html">אודות</a>
         </nav>
         <div class="header-actions">
             <span id="user-status"></span>
+            <a href="login.html?register=1" class="btn-register" id="register-btn">הרשמה</a>
             <a href="login.html" class="btn-login" id="login-btn">כניסה</a>
             <a href="admin.html" class="btn-admin" id="admin-btn" style="display:none">פאנל ניהול</a>
             <button class="btn-logout" id="logout-btn" style="display:none" onclick="logout()">יציאה</button>
@@ -93,6 +95,21 @@
     <p id="no-videos" style="display:none; text-align:center; color:#888;">אין סרטונים עדיין.</p>
 </section>
 
+<!-- Workout Plans Section -->
+<section class="section" id="workouts">
+    <h2 class="section-title">🏋️ תוכניות אימון</h2>
+    <div class="workout-filter">
+        <button type="button" class="filter-btn active" onclick="filterWorkouts(null, this)">הכל</button>
+        <button type="button" class="filter-btn" onclick="filterWorkouts('כדורגל', this)">⚽ כדורגל</button>
+        <button type="button" class="filter-btn" onclick="filterWorkouts('כדורסל', this)">🏀 כדורסל</button>
+        <button type="button" class="filter-btn" onclick="filterWorkouts('טניס', this)">🎾 טניס</button>
+        <button type="button" class="filter-btn" onclick="filterWorkouts('שחייה', this)">🏊 שחייה</button>
+        <button type="button" class="filter-btn" onclick="filterWorkouts('ריצה', this)">🏃 ריצה</button>
+        <button type="button" class="filter-btn" onclick="filterWorkouts('MMA', this)">🥊 MMA</button>
+    </div>
+    <div id="workouts-grid"></div>
+</section>
+
 <!-- Nutrition Section -->
 <section class="section" id="nutrition">
     <h2 class="section-title">🥗 אזור תזונה</h2>
@@ -102,6 +119,33 @@
 
     <h3 class="subsection-title" style="margin-top:40px;">מתכונים בריאים</h3>
     <div class="recipes-grid" id="recipes-grid"></div>
+
+    <div id="add-recipe-btn-wrapper" style="margin-top:20px; display:none;">
+        <button type="button" class="btn-primary" onclick="toggleUserRecipeForm()">+ הוסף מתכון</button>
+    </div>
+    <div id="user-recipe-form" style="display:none; margin-top:16px; background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.08); max-width:500px;">
+        <h3 style="margin-bottom:16px; color:#1a1a2e;">הוסף מתכון בריא</h3>
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">שם המתכון</label>
+        <input type="text" id="user-recipe-title" placeholder="שם המתכון" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;font-size:15px;">
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">קטגוריה</label>
+        <select id="user-recipe-category" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;font-size:15px;">
+            <option value="ארוחת בוקר">ארוחת בוקר</option>
+            <option value="ארוחת צהריים">ארוחת צהריים</option>
+            <option value="ארוחת ערב">ארוחת ערב</option>
+            <option value="חטיף בריא">חטיף בריא</option>
+            <option value="שייק חלבון">שייק חלבון</option>
+        </select>
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">קלוריות למנה</label>
+        <input type="number" id="user-recipe-cal" placeholder="לדוגמה: 350" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;font-size:15px;">
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">מרכיבים</label>
+        <textarea id="user-recipe-ingredients" placeholder="פרט את המרכיבים..." rows="3" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;font-size:15px;font-family:Arial;"></textarea>
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">אופן הכנה</label>
+        <textarea id="user-recipe-instructions" placeholder="שלבי הכנה..." rows="3" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;font-size:15px;font-family:Arial;"></textarea>
+        <div style="display:flex;gap:10px;">
+            <button type="button" class="btn-primary" onclick="addUserRecipe()">פרסם מתכון</button>
+            <button type="button" class="btn-logout" onclick="toggleUserRecipeForm()">ביטול</button>
+        </div>
+    </div>
 
     <h3 class="subsection-title" style="margin-top:40px;">תפריטי תזונה</h3>
     <div class="menus-grid" id="menus-grid"></div>

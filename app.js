@@ -1,3 +1,236 @@
+// ==================== WORKOUT PLANS ====================
+
+function getWorkoutPlans() {
+    return JSON.parse(localStorage.getItem('sz_workouts') || '[]');
+}
+function saveWorkoutPlans(d) { localStorage.setItem('sz_workouts', JSON.stringify(d)); }
+
+function seedDefaultWorkouts() {
+    if (getWorkoutPlans().length > 0) return;
+    const plans = [
+        {
+            id: 1, category: 'כדורגל', title: 'תוכנית כושר שחקן כדורגל', level: 'בינוני',
+            description: 'תוכנית שבועית לשיפור מהירות, סיבולת וכוח רגליים לשחקני כדורגל',
+            schedule: [
+                { day: 'יום א׳', focus: '🏃 ריצה וסיבולת', exercises: [
+                    { name: 'חימום ריצה קלה', sets: '1', reps: '10 דקות', rest: '-' },
+                    { name: 'ספרינט 30 מטר', sets: '8', reps: '30 מטר', rest: '45 שניות' },
+                    { name: 'ריצת אגילי (סולם)', sets: '4', reps: '20 מטר', rest: '30 שניות' },
+                    { name: 'ריצה אירובית', sets: '1', reps: '20 דקות', rest: '-' }
+                ]},
+                { day: 'יום ג׳', focus: '💪 כוח רגליים', exercises: [
+                    { name: 'סקוואט', sets: '4', reps: '12', rest: '90 שניות' },
+                    { name: 'לאנג׳ עם הליכה', sets: '3', reps: '20 מטר', rest: '60 שניות' },
+                    { name: 'קפיצות פליומטריות', sets: '4', reps: '10', rest: '60 שניות' },
+                    { name: 'עגל עומד', sets: '4', reps: '20', rest: '45 שניות' }
+                ]},
+                { day: 'יום ה׳', focus: '⚡ מהירות ותגובה', exercises: [
+                    { name: 'דריבל עם חרוטים', sets: '5', reps: '30 מטר', rest: '30 שניות' },
+                    { name: 'שינויי כיוון מהירים', sets: '6', reps: '15 מטר', rest: '45 שניות' },
+                    { name: 'קפיצות צד לצד', sets: '4', reps: '30 שניות', rest: '30 שניות' },
+                    { name: 'ריצת אינטרוולים', sets: '6', reps: '1 דקה מהר / 1 דקה קל', rest: '-' }
+                ]},
+                { day: 'יום ו׳', focus: '🧘 גמישות והתאוששות', exercises: [
+                    { name: 'מתיחת ירך קדמית', sets: '2', reps: '45 שניות כל צד', rest: '-' },
+                    { name: 'מתיחת שרירי הגב', sets: '2', reps: '45 שניות', rest: '-' },
+                    { name: 'יוגה / פילאטיס קל', sets: '1', reps: '20 דקות', rest: '-' }
+                ]}
+            ]
+        },
+        {
+            id: 2, category: 'כדורסל', title: 'תוכנית כדורסלן מתפתח', level: 'מתחיל-בינוני',
+            description: 'תוכנית לשיפור קפיצה, מהירות תגובה וכוח עליון לשחקני כדורסל',
+            schedule: [
+                { day: 'יום א׳', focus: '🦵 כוח וקפיצה', exercises: [
+                    { name: 'סקוואט קפיצה', sets: '5', reps: '8', rest: '90 שניות' },
+                    { name: 'דד-ליפט רומני', sets: '4', reps: '10', rest: '90 שניות' },
+                    { name: 'Box Jump', sets: '5', reps: '6', rest: '60 שניות' },
+                    { name: 'Calf Raises', sets: '4', reps: '25', rest: '45 שניות' }
+                ]},
+                { day: 'יום ג׳', focus: '💪 כוח עליון וזריקה', exercises: [
+                    { name: 'שכיבות שמיכה', sets: '4', reps: '15', rest: '60 שניות' },
+                    { name: 'מתח (Pull-up)', sets: '4', reps: 'מקסימום', rest: '90 שניות' },
+                    { name: 'לחיצת כתפיים', sets: '4', reps: '12', rest: '60 שניות' },
+                    { name: 'כדור רפואה - זריקות', sets: '4', reps: '15', rest: '45 שניות' }
+                ]},
+                { day: 'יום ה׳', focus: '⚡ מהירות ואגילי', exercises: [
+                    { name: 'T-Drill', sets: '6', reps: '1 סיבוב', rest: '45 שניות' },
+                    { name: 'ספרינט 20 מטר', sets: '8', reps: '20 מטר', rest: '30 שניות' },
+                    { name: 'סולם אגילי', sets: '4', reps: '20 מטר', rest: '30 שניות' },
+                    { name: 'שינויי כיוון עם כדור', sets: '4', reps: '30 שניות', rest: '30 שניות' }
+                ]},
+                { day: 'יום ו׳', focus: '🎯 מיומנויות ותנועה', exercises: [
+                    { name: 'זריקות חופשיות', sets: '4', reps: '25 זריקות', rest: '-' },
+                    { name: 'דריבל בשתי ידיים', sets: '3', reps: '2 דקות', rest: '30 שניות' },
+                    { name: 'מתיחות ויוגה', sets: '1', reps: '20 דקות', rest: '-' }
+                ]}
+            ]
+        },
+        {
+            id: 3, category: 'טניס', title: 'תוכנית כושר לשחקן טניס', level: 'בינוני',
+            description: 'תוכנית לשיפור מהירות תגובה, גמישות, כוח וסיבולת לשחקני טניס',
+            schedule: [
+                { day: 'יום א׳', focus: '⚡ מהירות תגובה', exercises: [
+                    { name: 'ריצת Side-shuffle', sets: '6', reps: '15 מטר', rest: '30 שניות' },
+                    { name: 'ספרינט לנקודה עם עצירה', sets: '8', reps: '10 מטר', rest: '30 שניות' },
+                    { name: 'תרגיל Shadow Footwork', sets: '4', reps: '45 שניות', rest: '30 שניות' },
+                    { name: 'Reaction Ball', sets: '4', reps: '2 דקות', rest: '30 שניות' }
+                ]},
+                { day: 'יום ג׳', focus: '💪 כוח ויציבות', exercises: [
+                    { name: 'פלאנק', sets: '4', reps: '60 שניות', rest: '45 שניות' },
+                    { name: 'רוטציות פלג גוף עליון עם משקל', sets: '4', reps: '15 כל צד', rest: '45 שניות' },
+                    { name: 'שכיבות שמיכה', sets: '4', reps: '15', rest: '60 שניות' },
+                    { name: 'סקוואט + רוטציה', sets: '3', reps: '12', rest: '60 שניות' }
+                ]},
+                { day: 'יום ה׳', focus: '🏃 סיבולת', exercises: [
+                    { name: 'ריצה בינונית', sets: '1', reps: '30 דקות', rest: '-' },
+                    { name: 'אינטרוולים על המגרש', sets: '8', reps: '1 דקה מהר / 30 שניות קל', rest: '-' }
+                ]},
+                { day: 'יום ו׳', focus: '🧘 גמישות', exercises: [
+                    { name: 'מתיחת כתפיים', sets: '3', reps: '45 שניות כל כתף', rest: '-' },
+                    { name: 'מתיחת ירך', sets: '3', reps: '45 שניות כל צד', rest: '-' },
+                    { name: 'יוגה לשחקני טניס', sets: '1', reps: '20 דקות', rest: '-' }
+                ]}
+            ]
+        },
+        {
+            id: 4, category: 'שחייה', title: 'תוכנית אימון שחייה', level: 'מתחיל-בינוני',
+            description: 'תוכנית שבועית לשיפור טכניקה, סיבולת וכוח שחיינים',
+            schedule: [
+                { day: 'יום א׳', focus: '🏊 טכניקה וסיבולת', exercises: [
+                    { name: 'חימום חופשי', sets: '1', reps: '200 מטר', rest: '2 דקות' },
+                    { name: 'שחיית חזה - מיקוד טכניקה', sets: '4', reps: '50 מטר', rest: '45 שניות' },
+                    { name: 'שחיית גב', sets: '4', reps: '50 מטר', rest: '45 שניות' },
+                    { name: 'קריסדנס (ריצת סיום)', sets: '1', reps: '100 מטר', rest: '-' }
+                ]},
+                { day: 'יום ג׳', focus: '💪 כוח יבשה', exercises: [
+                    { name: 'Pull-up רחב', sets: '4', reps: '10', rest: '90 שניות' },
+                    { name: 'חתירה עם גומיות', sets: '4', reps: '15', rest: '60 שניות' },
+                    { name: 'פלאנק', sets: '4', reps: '60 שניות', rest: '45 שניות' },
+                    { name: 'ברפי', sets: '4', reps: '12', rest: '60 שניות' }
+                ]},
+                { day: 'יום ה׳', focus: '⚡ מהירות', exercises: [
+                    { name: 'ספרינטים 25 מטר', sets: '10', reps: '25 מטר', rest: '30 שניות' },
+                    { name: 'שחייה פרפר', sets: '4', reps: '25 מטר', rest: '60 שניות' },
+                    { name: 'אינטרוולים חופשי', sets: '6', reps: '50 מטר מהר', rest: '30 שניות' }
+                ]},
+                { day: 'יום ו׳', focus: '🧘 מתיחות ויוגה', exercises: [
+                    { name: 'מתיחת כתפיים וגב', sets: '3', reps: '45 שניות', rest: '-' },
+                    { name: 'יוגה לשחיינים', sets: '1', reps: '25 דקות', rest: '-' }
+                ]}
+            ]
+        },
+        {
+            id: 5, category: 'ריצה', title: 'תוכנית ריצה 5K למתחילים', level: 'מתחיל',
+            description: 'תוכנית 8 שבועות להכנה לריצת 5 ק"מ ראשונה — מאפס ועד הקו',
+            schedule: [
+                { day: 'יום א׳', focus: '🏃 ריצה/הליכה', exercises: [
+                    { name: 'הליכה מהירה', sets: '1', reps: '5 דקות חימום', rest: '-' },
+                    { name: 'ריצה קלה / הליכה לסירוגין', sets: '8', reps: '1 דקה ריצה / 90 שניות הליכה', rest: '-' },
+                    { name: 'הליכה - קירור', sets: '1', reps: '5 דקות', rest: '-' }
+                ]},
+                { day: 'יום ג׳', focus: '💪 כוח לרצים', exercises: [
+                    { name: 'סקוואט', sets: '3', reps: '15', rest: '60 שניות' },
+                    { name: 'לאנג׳', sets: '3', reps: '12 כל רגל', rest: '60 שניות' },
+                    { name: 'גשר ישבן', sets: '3', reps: '20', rest: '45 שניות' },
+                    { name: 'פלאנק', sets: '3', reps: '45 שניות', rest: '45 שניות' }
+                ]},
+                { day: 'יום ה׳', focus: '🏃 ריצה קלה', exercises: [
+                    { name: 'ריצה רציפה קלה', sets: '1', reps: '20-25 דקות בקצב נוח', rest: '-' }
+                ]},
+                { day: 'יום ו׳', focus: '🧘 מתיחות', exercises: [
+                    { name: 'מתיחת שוק', sets: '2', reps: '45 שניות כל רגל', rest: '-' },
+                    { name: 'מתיחת ירך קדמית', sets: '2', reps: '45 שניות כל רגל', rest: '-' },
+                    { name: 'גלגל קצף לרגליים', sets: '1', reps: '10 דקות', rest: '-' }
+                ]}
+            ]
+        },
+        {
+            id: 6, category: 'MMA', title: 'תוכנית כושר MMA ביתי', level: 'בינוני-מתקדם',
+            description: 'תוכנית אינטנסיבית לשיפור כוח, קרדיו ומיומנויות לוחמה',
+            schedule: [
+                { day: 'יום א׳', focus: '🥊 קרדיו ואגרוף', exercises: [
+                    { name: 'חבל קפיצה', sets: '5', reps: '3 דקות', rest: '1 דקה' },
+                    { name: 'שק אגרוף - קומבינציות', sets: '5', reps: '2 דקות', rest: '1 דקה' },
+                    { name: 'Shadow Boxing', sets: '4', reps: '2 דקות', rest: '1 דקה' },
+                    { name: 'ברפי', sets: '4', reps: '15', rest: '45 שניות' }
+                ]},
+                { day: 'יום ג׳', focus: '💪 כוח פונקציונלי', exercises: [
+                    { name: 'שכיבות שמיכה נפיצות', sets: '5', reps: '10', rest: '60 שניות' },
+                    { name: 'מתח (Pull-up)', sets: '5', reps: 'מקסימום', rest: '90 שניות' },
+                    { name: 'סקוואט קפיצה', sets: '4', reps: '12', rest: '60 שניות' },
+                    { name: 'Mountain Climbers', sets: '4', reps: '30 שניות', rest: '30 שניות' }
+                ]},
+                { day: 'יום ה׳', focus: '🦵 כוח תחתון + ליבה', exercises: [
+                    { name: 'דד-ליפט', sets: '4', reps: '8', rest: '2 דקות' },
+                    { name: 'סקוואט רומני', sets: '4', reps: '12', rest: '90 שניות' },
+                    { name: 'פלאנק + רוטציה', sets: '4', reps: '45 שניות', rest: '45 שניות' },
+                    { name: 'כפיפות בטן', sets: '4', reps: '25', rest: '30 שניות' }
+                ]},
+                { day: 'יום ו׳', focus: '⚡ HIIT + גמישות', exercises: [
+                    { name: 'HIIT 20/10 × 8 סיבובים', sets: '3', reps: '4 דקות', rest: '2 דקות' },
+                    { name: 'מתיחות מלאות', sets: '1', reps: '20 דקות', rest: '-' }
+                ]}
+            ]
+        }
+    ];
+    saveWorkoutPlans(plans);
+}
+
+function renderWorkoutPlans(category) {
+    const grid = document.getElementById('workouts-grid');
+    if (!grid) return;
+    let plans = getWorkoutPlans();
+    if (category) plans = plans.filter(p => p.category === category);
+    if (plans.length === 0) { grid.innerHTML = '<p style="color:#888;text-align:center">אין תוכניות אימון עדיין.</p>'; return; }
+    grid.innerHTML = plans.map(p => `
+        <div class="workout-card" onclick="toggleWorkoutDetails(${p.id})">
+            <div class="workout-header">
+                <div>
+                    <h3>${p.title}</h3>
+                    <p class="workout-desc">${p.description}</p>
+                </div>
+                <div style="text-align:left">
+                    <span class="level-badge">${p.level}</span>
+                    <span class="trainer-cat" style="display:block;margin-top:6px;">${p.category}</span>
+                </div>
+            </div>
+            <div class="workout-details" id="workout-details-${p.id}" style="display:none">
+                ${p.schedule.map(day => `
+                    <div class="workout-day">
+                        <h4>${day.day} — ${day.focus}</h4>
+                        <table class="exercise-table">
+                            <thead><tr><th>תרגיל</th><th>סטים</th><th>חזרות</th><th>מנוחה</th></tr></thead>
+                            <tbody>
+                                ${day.exercises.map(ex => `
+                                    <tr>
+                                        <td>${ex.name}</td>
+                                        <td>${ex.sets}</td>
+                                        <td>${ex.reps}</td>
+                                        <td>${ex.rest}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `).join('')}
+            </div>
+            <p class="workout-toggle-hint">לחץ לפתיחה ▼</p>
+        </div>
+    `).join('');
+}
+
+function toggleWorkoutDetails(id) {
+    const el = document.getElementById('workout-details-' + id);
+    const cards = document.querySelectorAll('.workout-card');
+    const hints = document.querySelectorAll('.workout-toggle-hint');
+    const isOpen = el.style.display !== 'none';
+    el.style.display = isOpen ? 'none' : 'block';
+    const card = el.closest('.workout-card');
+    const hint = card.querySelector('.workout-toggle-hint');
+    hint.textContent = isOpen ? 'לחץ לפתיחה ▼' : 'לחץ לסגירה ▲';
+}
+
 // ==================== AUTH ====================
 
 function getUsers() {
@@ -75,8 +308,10 @@ function updateHeaderAuth() {
     const logoutBtn = document.getElementById('logout-btn');
     const statusEl = document.getElementById('user-status');
 
+    const registerBtn = document.getElementById('register-btn');
     if (user) {
         if (loginBtn) loginBtn.style.display = 'none';
+        if (registerBtn) registerBtn.style.display = 'none';
         if (logoutBtn) logoutBtn.style.display = 'inline-block';
         if (statusEl) statusEl.textContent = 'שלום, ' + user.username;
         if (adminBtn && user.isAdmin) adminBtn.style.display = 'inline-block';
@@ -154,6 +389,12 @@ function renderAdminTrainers() {
             <button class="btn-delete" onclick="deleteTrainer(${t.id})">מחק</button>
         </div>
     `).join('');
+}
+
+function filterWorkouts(category, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderWorkoutPlans(category);
 }
 
 function filterByCategory(cat) {
@@ -337,18 +578,51 @@ function deleteNutritionist(id) {
 }
 
 function addRecipe() {
-    const title = document.getElementById('recipe-title').value.trim();
-    const category = document.getElementById('recipe-category').value;
-    const cal = document.getElementById('recipe-cal').value.trim();
-    const ingredients = document.getElementById('recipe-ingredients').value.trim();
-    const instructions = document.getElementById('recipe-instructions').value.trim();
+    const titleEl = document.getElementById('recipe-title');
+    const calEl = document.getElementById('recipe-cal');
+    const ingEl = document.getElementById('recipe-ingredients');
+    const instEl = document.getElementById('recipe-instructions');
+    const catEl = document.getElementById('recipe-category');
+    if (!titleEl) return;
+    const title = titleEl.value.trim();
+    const category = catEl ? catEl.value : 'כללי';
+    const cal = calEl ? calEl.value.trim() : '';
+    const ingredients = ingEl ? ingEl.value.trim() : '';
+    const instructions = instEl ? instEl.value.trim() : '';
     if (!title || !ingredients) { alert('יש למלא כותרת ומרכיבים'); return; }
+    const user = getCurrentUser();
     const list = getRecipes();
-    list.push({ id: Date.now(), title, category, cal, ingredients, instructions });
+    list.push({ id: Date.now(), title, category, cal, ingredients, instructions, addedBy: user ? user.username : 'אנונימי' });
     saveRecipes(list);
-    ['recipe-title','recipe-cal','recipe-ingredients','recipe-instructions'].forEach(id => document.getElementById(id).value = '');
-    alert('המתכון נוסף!');
+    [titleEl, calEl, ingEl, instEl].forEach(el => { if (el) el.value = ''; });
+    alert('המתכון נוסף בהצלחה!');
     renderAdminRecipes();
+    renderRecipes();
+}
+
+function toggleUserRecipeForm() {
+    const form = document.getElementById('user-recipe-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function addUserRecipe() {
+    const title = document.getElementById('user-recipe-title').value.trim();
+    const category = document.getElementById('user-recipe-category').value;
+    const cal = document.getElementById('user-recipe-cal').value.trim();
+    const ingredients = document.getElementById('user-recipe-ingredients').value.trim();
+    const instructions = document.getElementById('user-recipe-instructions').value.trim();
+    if (!title || !ingredients) { alert('יש למלא כותרת ומרכיבים'); return; }
+    const user = getCurrentUser();
+    if (!user) { alert('יש להתחבר כדי להוסיף מתכון'); return; }
+    const list = getRecipes();
+    list.push({ id: Date.now(), title, category, cal, ingredients, instructions, addedBy: user.username });
+    saveRecipes(list);
+    document.getElementById('user-recipe-title').value = '';
+    document.getElementById('user-recipe-cal').value = '';
+    document.getElementById('user-recipe-ingredients').value = '';
+    document.getElementById('user-recipe-instructions').value = '';
+    document.getElementById('user-recipe-form').style.display = 'none';
+    alert('המתכון שלך נוסף בהצלחה!');
     renderRecipes();
 }
 
@@ -412,6 +686,7 @@ function renderRecipes() {
             <div class="recipe-body">
                 <p><strong>מרכיבים:</strong> ${r.ingredients}</p>
                 ${r.instructions ? `<p style="margin-top:8px"><strong>הכנה:</strong> ${r.instructions}</p>` : ''}
+                ${r.addedBy ? `<p style="margin-top:8px;font-size:12px;color:#aaa;">נוסף על ידי: ${r.addedBy}</p>` : ''}
             </div>
         </div>
     `).join('');
@@ -557,6 +832,48 @@ function renderUsers() {
 
 // ==================== INIT ====================
 
+function seedDefaultRecipes() {
+    if (getRecipes().length > 0) return;
+    const defaults = [
+        {
+            id: 1, title: 'פנקייק חלבון', category: 'ארוחת בוקר', cal: '320',
+            ingredients: '2 ביצים, 1 בננה בשלה, 1 כף אבקת חלבון וניל, קורט סודה לשתייה',
+            instructions: 'מועכים את הבננה, מערבבים עם הביצים ואבקת החלבון. מטגנים במחבת עם מעט שמן קוקוס על אש בינונית 2-3 דקות מכל צד. מגישים עם פירות טריים ודבש.'
+        },
+        {
+            id: 2, title: 'שייק בוקר בננה שוקולד', category: 'שייק חלבון', cal: '380',
+            ingredients: '1 בננה קפואה, 2 כפות אבקת חלבון שוקולד, 250 מל חלב שקדים, 1 כף חמאת בוטנים, קרח',
+            instructions: 'מכניסים את כל המרכיבים לבלנדר וטוחנים עד לקבלת מרקם חלק וקרמי. מגישים מיד.'
+        },
+        {
+            id: 3, title: 'קערת אסאי', category: 'ארוחת בוקר', cal: '290',
+            ingredients: '100 גר אסאי קפוא, 1 בננה, 100 מל מיץ תפוחים טבעי, טופינגס: גרנולה, פירות יער, פרוסות בננה, דבש',
+            instructions: 'טוחנים אסאי עם בננה ומיץ תפוחים עד לקבלת מרקם סמיך. יוצקים לקערה ומסדרים מעל טופינגס לפי טעם.'
+        },
+        {
+            id: 4, title: 'עוגיות שיבולת שועל שוקולד', category: 'חטיף בריא', cal: '180',
+            ingredients: '2 כוסות שיבולת שועל, 2 בננות בשלות, 3 כפות קקאו, 2 כפות דבש, חופן שוקולד צ\'יפס מריר, קורט מלח',
+            instructions: 'מחממים תנור ל-180 מעלות. מועכים בננות, מערבבים עם שאר המרכיבים. מעצבים עוגיות על תבנית עם נייר אפייה. אופים 12-15 דקות.'
+        },
+        {
+            id: 5, title: 'סלט טונה אבוקדו', category: 'ארוחת צהריים', cal: '350',
+            ingredients: '1 קופסת טונה במים, 1 אבוקדו, עגבניות שרי, מלפפון, בצל סגול, לימון, שמן זית, מלח ופלפל',
+            instructions: 'מערבבים טונה עם אבוקדו חתוך לקוביות. מוסיפים ירקות חתוכים. מתבלים בלימון, שמן זית, מלח ופלפל.'
+        },
+        {
+            id: 6, title: 'חזה עוף עם ירקות בתנור', category: 'ארוחת ערב', cal: '420',
+            ingredients: '2 חזה עוף, פלפלים צבעוניים, בטטה, קישואים, שמן זית, שום, פפריקה, כמון, מלח ופלפל',
+            instructions: 'חותכים ירקות לקוביות. מתבלים עוף וירקות בשמן זית ותבלינים. מסדרים בתבנית ואופים ב-200 מעלות 35-40 דקות.'
+        },
+        {
+            id: 7, title: 'גרנולה ביתית', category: 'חטיף בריא', cal: '220',
+            ingredients: '3 כוסות שיבולת שועל, 1/2 כוס שקדים קצוצים, 1/2 כוס גרעיני חמנייה, 3 כפות דבש, 3 כפות שמן קוקוס, 1 כפית וניל, קורט מלח',
+            instructions: 'מחממים תנור ל-160 מעלות. מערבבים שיבולת שועל, אגוזים וגרעינים. ממיסים דבש ושמן קוקוס ומערבבים פנימה. פורשים על תבנית ואופים 25-30 דקות תוך ערבוב כל 10 דקות. מצננים לחלוטין לפני אחסון.'
+        }
+    ];
+    saveRecipes(defaults);
+}
+
 function seedDefaultUsers() {
     let users = getUsers();
     if (!users.find(u => u.username === 'admin')) {
@@ -571,10 +888,15 @@ function seedDefaultUsers() {
 
 document.addEventListener('DOMContentLoaded', function() {
     seedDefaultUsers();
+    seedDefaultRecipes();
     updateHeaderAuth();
     if (document.getElementById('trainers-grid')) renderTrainers();
     if (document.getElementById('videos-grid')) renderVideos();
+    seedDefaultWorkouts();
+    if (document.getElementById('workouts-grid')) renderWorkoutPlans();
     if (document.getElementById('nutritionists-grid')) renderNutritionists();
+    const addRecipeBtn = document.getElementById('add-recipe-btn-wrapper');
+    if (addRecipeBtn && getCurrentUser()) addRecipeBtn.style.display = 'block';
     if (document.getElementById('recipes-grid')) renderRecipes();
     if (document.getElementById('menus-grid')) renderMenus();
 
