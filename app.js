@@ -915,8 +915,10 @@ function adminAddUser() {
     if (!username || !password) { errEl.textContent = 'שם משתמש וסיסמה הם שדות חובה'; errEl.style.display='block'; return; }
     const users = getUsers();
     if (users.find(u => u.username === username)) { errEl.textContent = 'שם משתמש כבר קיים'; errEl.style.display='block'; return; }
-    users.push({ username, email, password, isAdmin: role === 'admin', createdAt: new Date().toISOString(), blocked: false });
+    const newUser = { username, email, password, isAdmin: role === 'admin', createdAt: new Date().toISOString(), blocked: false };
+    users.push(newUser);
     saveUsers(users);
+    if (typeof fbSaveUser !== 'undefined') fbSaveUser(newUser).catch(() => {});
     document.getElementById('add-user-form').style.display = 'none';
     document.getElementById('new-user-username').value = '';
     document.getElementById('new-user-email').value = '';
@@ -949,6 +951,7 @@ function adminSaveEditUser() {
     users[idx].isAdmin = role === 'admin';
     if (password) users[idx].password = password;
     saveUsers(users);
+    if (typeof fbSaveUser !== 'undefined') fbSaveUser(users[idx]).catch(() => {});
     document.getElementById('edit-user-form').style.display = 'none';
     renderUsers();
 }
@@ -959,6 +962,7 @@ function adminToggleBlock(username) {
     if (idx === -1) return;
     users[idx].blocked = !users[idx].blocked;
     saveUsers(users);
+    if (typeof fbSaveUser !== 'undefined') fbSaveUser(users[idx]).catch(() => {});
     renderUsers();
 }
 
@@ -966,6 +970,7 @@ function adminDeleteUser(username) {
     if (!confirm(`למחוק את המשתמש "${username}"? לא ניתן לבטל.`)) return;
     const users = getUsers().filter(u => u.username !== username);
     saveUsers(users);
+    if (typeof fbDeleteUser !== 'undefined') fbDeleteUser(username).catch(() => {});
     renderUsers();
 }
 
