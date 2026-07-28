@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אודות - SportZone</title>
+    <link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <div class="logo"><a href="index.html" style="color:inherit;text-decoration:none">⚽ SportZone</a></div>
+        <nav class="main-nav">
+            <a href="index.html">ראשי</a>
+            <a href="index.html#categories">קטגוריות</a>
+            <a href="index.html#nutrition">תזונה</a>
+            <a href="calculator.html">מחשבון קלוריות</a>
+            <a href="about.html" class="active">אודות</a>
+        </nav>
+        <div class="header-actions">
+            <span id="user-status"></span>
+            <a href="login.html" class="btn-login" id="login-btn">כניסה</a>
+            <a href="admin.html" class="btn-admin" id="admin-btn" style="display:none">פאנל ניהול</a>
+            <button class="btn-logout" id="logout-btn" style="display:none" onclick="logout()">יציאה</button>
+        </div>
+    </div>
+</header>
+
+<section class="hero" style="min-height:340px;">
+    <div class="hero-content">
+        <h1>אודות SportZone</h1>
+        <p>הפלטפורמה המקצועית לספורטאים, מאמנים ותזונאים בישראל</p>
+    </div>
+</section>
+
+<section class="section" style="max-width:860px;">
+
+    <div style="background:#fff; border-radius:16px; padding:36px; box-shadow:0 2px 12px rgba(0,0,0,0.08); margin-bottom:32px;">
+        <h2 style="color:#1a1a2e; margin-bottom:16px; font-size:26px;">מי אנחנו?</h2>
+        <p style="font-size:17px; line-height:1.9; color:#444;">
+            SportZone היא פלטפורמה דיגיטלית מקצועית שנבנתה במטרה אחת ברורה — לתת מענה מלא למאמנים, תזונאים וספורטאים במקום אחד.
+            אנחנו מאמינים שהצלחה ספורטיבית אמיתית מגיעה מתוך שילוב בין אימון נכון לתזונה מדויקת, ו-SportZone מאפשרת בדיוק את זה.
+        </p>
+    </div>
+
+    <h2 class="section-title" style="text-align:right;">מה אנחנו מציעים?</h2>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; margin-bottom:40px;">
+
+        <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.07); border-top:4px solid #ffd700;">
+            <div style="font-size:36px; margin-bottom:12px;">🏋️</div>
+            <h3 style="color:#1a1a2e; margin-bottom:8px;">תוכניות אימון</h3>
+            <p style="color:#666; line-height:1.7;">תוכניות אימון מקצועיות לכל קטגוריית ספורט — כדורגל, כדורסל, טניס, שחייה, ריצה ו-MMA. מותאמות לכל רמה.</p>
+        </div>
+
+        <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.07); border-top:4px solid #27ae60;">
+            <div style="font-size:36px; margin-bottom:12px;">🥗</div>
+            <h3 style="color:#1a1a2e; margin-bottom:8px;">תזונה ומתכונים</h3>
+            <p style="color:#666; line-height:1.7;">מתכונים בריאים ומותאמים לספורטאים, תפריטי תזונה שנבנו על ידי תזונאים מקצועיים, וכלים לניהול התזונה היומית.</p>
+        </div>
+
+        <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.07); border-top:4px solid #3498db;">
+            <div style="font-size:36px; margin-bottom:12px;">🔥</div>
+            <h3 style="color:#1a1a2e; margin-bottom:8px;">מחשבון קלורי</h3>
+            <p style="color:#666; line-height:1.7;">מחשבון קלוריות חכם המבוסס על נוסחת Mifflin-St Jeor, המחשב את הצריכה היומית המדויקת לפי גיל, משקל, גובה ומטרה.</p>
+        </div>
+
+        <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.07); border-top:4px solid #e74c3c;">
+            <div style="font-size:36px; margin-bottom:12px;">🎥</div>
+            <h3 style="color:#1a1a2e; margin-bottom:8px;">סרטוני הדרכה</h3>
+            <p style="color:#666; line-height:1.7;">ספריית סרטוני הדרכה מקצועיים בכל תחומי הספורט — מאמנים מובילים מסבירים טכניקות, שיטות אימון ועצות מקצועיות.</p>
+        </div>
+
+        <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.07); border-top:4px solid #9b59b6;">
+            <div style="font-size:36px; margin-bottom:12px;">👨‍⚕️</div>
+            <h3 style="color:#1a1a2e; margin-bottom:8px;">תזונאים מקצועיים</h3>
+            <p style="color:#666; line-height:1.7;">גישה לתזונאים מוסמכים שבונים תפריטים אישיים, מייעצים על תוספי תזונה ומלווים ספורטאים להשגת יעדיהם.</p>
+        </div>
+
+        <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.07); border-top:4px solid #e67e22;">
+            <div style="font-size:36px; margin-bottom:12px;">👥</div>
+            <h3 style="color:#1a1a2e; margin-bottom:8px;">קהילה פעילה</h3>
+            <p style="color:#666; line-height:1.7;">פלטפורמה שמאחדת ספורטאים, מאמנים ותזונאים — שיתוף מתכונים, חוויות ועצות בין חברי הקהילה.</p>
+        </div>
+
+    </div>
+
+    <div style="background:linear-gradient(135deg,#1a1a2e,#16213e); border-radius:16px; padding:36px; text-align:center; color:#fff;">
+        <h2 style="color:#ffd700; margin-bottom:16px; font-size:24px;">המטרה שלנו</h2>
+        <p style="font-size:17px; line-height:1.9; max-width:620px; margin:0 auto; color:#ddd;">
+            לאפשר לכל ספורטאי — מתחיל ומקצועי כאחד — לקבל את כל הכלים שהוא צריך כדי להשיג את הביצועים הטובים ביותר שלו.
+            פלטפורמה אחת. הכל בפנים.
+        </p>
+        <a href="index.html" class="btn-primary" style="display:inline-block; margin-top:24px;">התחל עכשיו</a>
+    </div>
+
+</section>
+
+<footer class="site-footer">
+    <p>SportZone &copy; 2026 | כל הזכויות שמורות</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
