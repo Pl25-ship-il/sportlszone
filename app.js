@@ -248,10 +248,8 @@ function doLogin() {
     const password = document.getElementById('password').value;
     const users = getUsers();
     const user = users.find(u => u.username === username && u.password === password);
-    if (!user) {
-        showError('שם משתמש או סיסמה שגויים');
-        return;
-    }
+    if (!user) { showError('שם משתמש או סיסמה שגויים'); return; }
+    if (user.blocked) { showError('החשבון שלך חסום. פנה למנהל האתר.'); return; }
     localStorage.setItem('sz_current_user', JSON.stringify(user));
     window.location.href = user.isAdmin ? 'admin.html' : 'index.html';
 }
@@ -817,17 +815,132 @@ function renderUsers() {
     const el = document.getElementById('users-list');
     if (!el) return;
     const users = getUsers();
-    el.innerHTML = `<table class="users-table">
-        <thead><tr><th>שם משתמש</th><th>אימייל</th><th>תפקיד</th><th>תאריך הצטרפות</th></tr></thead>
+    el.innerHTML = `
+    <div style="margin-bottom:20px;">
+        <button type="button" class="btn-primary" onclick="showAddUserForm()">+ הוסף משתמש</button>
+    </div>
+    <div id="add-user-form" style="display:none; background:#f8f9fa; border-radius:10px; padding:20px; margin-bottom:24px; max-width:500px;">
+        <h3 style="margin-bottom:14px; color:#1a1a2e;">הוסף משתמש חדש</h3>
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">שם משתמש</label>
+        <input type="text" id="new-user-username" placeholder="שם משתמש" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin-bottom:10px;font-size:15px;">
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">אימייל</label>
+        <input type="email" id="new-user-email" placeholder="אימייל" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin-bottom:10px;font-size:15px;">
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">סיסמה</label>
+        <input type="password" id="new-user-password" placeholder="סיסמה" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin-bottom:10px;font-size:15px;">
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">תפקיד</label>
+        <select id="new-user-role" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin-bottom:14px;font-size:15px;">
+            <option value="user">משתמש רגיל</option>
+            <option value="admin">מנהל (Admin)</option>
+        </select>
+        <div style="display:flex;gap:10px;">
+            <button type="button" class="btn-primary" onclick="adminAddUser()">צור משתמש</button>
+            <button type="button" class="btn-logout" onclick="document.getElementById('add-user-form').style.display='none'">ביטול</button>
+        </div>
+        <p id="add-user-error" style="color:red;margin-top:8px;display:none;"></p>
+    </div>
+    <div id="edit-user-form" style="display:none; background:#fff3cd; border-radius:10px; padding:20px; margin-bottom:24px; max-width:500px; border:1px solid #ffc107;">
+        <h3 style="margin-bottom:14px; color:#1a1a2e;">עריכת משתמש</h3>
+        <input type="hidden" id="edit-user-id">
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">אימייל</label>
+        <input type="email" id="edit-user-email" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin-bottom:10px;font-size:15px;">
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">סיסמה חדשה (השאר ריק לאי שינוי)</label>
+        <input type="password" id="edit-user-password" placeholder="סיסמה חדשה" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin-bottom:10px;font-size:15px;">
+        <label style="display:block;font-weight:bold;margin-bottom:4px;">תפקיד</label>
+        <select id="edit-user-role" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:6px;margin-bottom:14px;font-size:15px;">
+            <option value="user">משתמש רגיל</option>
+            <option value="admin">מנהל (Admin)</option>
+        </select>
+        <div style="display:flex;gap:10px;">
+            <button type="button" class="btn-primary" onclick="adminSaveEditUser()">שמור שינויים</button>
+            <button type="button" class="btn-logout" onclick="document.getElementById('edit-user-form').style.display='none'">ביטול</button>
+        </div>
+    </div>
+    <table class="users-table">
+        <thead><tr><th>שם משתמש</th><th>אימייל</th><th>תפקיד</th><th>סטטוס</th><th>תאריך הצטרפות</th><th>פעולות</th></tr></thead>
         <tbody>
-        ${users.map(u => `<tr>
-            <td>${u.username}</td>
-            <td>${u.email}</td>
-            <td>${u.isAdmin ? '👑 Admin' : 'משתמש'}</td>
-            <td>${new Date(u.createdAt).toLocaleDateString('he-IL')}</td>
+        ${users.map(u => `<tr style="${u.blocked ? 'opacity:0.5;background:#fff0f0;' : ''}">
+            <td><strong>${u.username}</strong></td>
+            <td>${u.email || '-'}</td>
+            <td>${u.isAdmin ? '👑 Admin' : '👤 משתמש'}</td>
+            <td>${u.blocked ? '<span style="color:red;font-weight:bold;">🚫 חסום</span>' : '<span style="color:green;">✅ פעיל</span>'}</td>
+            <td>${u.createdAt ? new Date(u.createdAt).toLocaleDateString('he-IL') : '-'}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" onclick="adminEditUser('${u.username}')" style="background:#3498db;color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;font-size:12px;">✏️ ערוך</button>
+                <button type="button" onclick="adminToggleBlock('${u.username}')" style="background:${u.blocked ? '#27ae60' : '#e67e22'};color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;font-size:12px;">${u.blocked ? '✅ בטל חסימה' : '🚫 חסום'}</button>
+                ${u.username !== 'admin' ? `<button type="button" onclick="adminDeleteUser('${u.username}')" style="background:#e74c3c;color:#fff;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;font-size:12px;">🗑️ מחק</button>` : ''}
+            </td>
         </tr>`).join('')}
         </tbody>
     </table>`;
+}
+
+function showAddUserForm() {
+    document.getElementById('add-user-form').style.display = 'block';
+    document.getElementById('edit-user-form').style.display = 'none';
+}
+
+function adminAddUser() {
+    const username = document.getElementById('new-user-username').value.trim();
+    const email = document.getElementById('new-user-email').value.trim();
+    const password = document.getElementById('new-user-password').value;
+    const role = document.getElementById('new-user-role').value;
+    const errEl = document.getElementById('add-user-error');
+    errEl.style.display = 'none';
+    if (!username || !password) { errEl.textContent = 'שם משתמש וסיסמה הם שדות חובה'; errEl.style.display='block'; return; }
+    const users = getUsers();
+    if (users.find(u => u.username === username)) { errEl.textContent = 'שם משתמש כבר קיים'; errEl.style.display='block'; return; }
+    users.push({ username, email, password, isAdmin: role === 'admin', createdAt: new Date().toISOString(), blocked: false });
+    saveUsers(users);
+    document.getElementById('add-user-form').style.display = 'none';
+    document.getElementById('new-user-username').value = '';
+    document.getElementById('new-user-email').value = '';
+    document.getElementById('new-user-password').value = '';
+    renderUsers();
+}
+
+function adminEditUser(username) {
+    const users = getUsers();
+    const u = users.find(x => x.username === username);
+    if (!u) return;
+    document.getElementById('edit-user-id').value = username;
+    document.getElementById('edit-user-email').value = u.email || '';
+    document.getElementById('edit-user-password').value = '';
+    document.getElementById('edit-user-role').value = u.isAdmin ? 'admin' : 'user';
+    document.getElementById('edit-user-form').style.display = 'block';
+    document.getElementById('add-user-form').style.display = 'none';
+    document.getElementById('edit-user-form').scrollIntoView({ behavior: 'smooth' });
+}
+
+function adminSaveEditUser() {
+    const username = document.getElementById('edit-user-id').value;
+    const email = document.getElementById('edit-user-email').value.trim();
+    const password = document.getElementById('edit-user-password').value;
+    const role = document.getElementById('edit-user-role').value;
+    const users = getUsers();
+    const idx = users.findIndex(u => u.username === username);
+    if (idx === -1) return;
+    users[idx].email = email;
+    users[idx].isAdmin = role === 'admin';
+    if (password) users[idx].password = password;
+    saveUsers(users);
+    document.getElementById('edit-user-form').style.display = 'none';
+    renderUsers();
+}
+
+function adminToggleBlock(username) {
+    const users = getUsers();
+    const idx = users.findIndex(u => u.username === username);
+    if (idx === -1) return;
+    users[idx].blocked = !users[idx].blocked;
+    saveUsers(users);
+    renderUsers();
+}
+
+function adminDeleteUser(username) {
+    if (!confirm(`למחוק את המשתמש "${username}"? לא ניתן לבטל.`)) return;
+    const users = getUsers().filter(u => u.username !== username);
+    saveUsers(users);
+    renderUsers();
 }
 
 // ==================== INIT ====================
