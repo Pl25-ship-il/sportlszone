@@ -243,18 +243,38 @@ function getCurrentUser() {
     return JSON.parse(localStorage.getItem('sz_current_user') || 'null');
 }
 
-function doLogin() {
+async function doLogin() {
     const username = document.getElementById('username').value.trim();
     const password = document.getElementById('password').value;
-    const users = getUsers();
-    const user = users.find(u => u.username === username && u.password === password);
+    let user = null;
+
+    // חיפוש מקומי קודם
+    const localUsers = getUsers();
+    user = localUsers.find(u => u.username === username && u.password === password);
+
+    // אם לא נמצא מקומית — חפש ב-Firebase
+    if (!user && typeof fbGetUser !== 'undefined') {
+        try {
+            const fbUser = await fbGetUser(username);
+            if (fbUser && fbUser.password === password) {
+                user = fbUser;
+                // שמור מקומית לפעם הבאה
+                const users = getUsers();
+                if (!users.find(u => u.username === username)) {
+                    users.push(fbUser);
+                    saveUsers(users);
+                }
+            }
+        } catch(e) {}
+    }
+
     if (!user) { showError('שם משתמש או סיסמה שגויים'); return; }
     if (user.blocked) { showError('החשבון שלך חסום. פנה למנהל האתר.'); return; }
     localStorage.setItem('sz_current_user', JSON.stringify(user));
     window.location.href = user.isAdmin ? 'admin.html' : 'index.html';
 }
 
-function doRegister() {
+async function doRegister() {
     const username = document.getElementById('reg-username').value.trim();
     const email = document.getElementById('reg-email').value.trim();
     const password = document.getElementById('reg-password').value;
@@ -272,9 +292,15 @@ function doRegister() {
     if (users.find(u => u.username === username)) { showError('שם המשתמש כבר קיים'); return; }
 
     const isFirstUser = users.length === 0;
-    const newUser = { username, email, password, gender, age, weight, height, goal, isAdmin: isFirstUser, createdAt: new Date().toISOString() };
+    const newUser = { username, email, password, gender, age, weight, height, goal, isAdmin: isFirstUser, createdAt: new Date().toISOString(), blocked: false };
     users.push(newUser);
     saveUsers(users);
+
+    // שמור גם ב-Firebase
+    if (typeof fbSaveUser !== 'undefined') {
+        try { await fbSaveUser(newUser); } catch(e) {}
+    }
+
     localStorage.setItem('sz_current_user', JSON.stringify(newUser));
     window.location.href = isFirstUser ? 'admin.html' : 'index.html';
 }
@@ -999,7 +1025,11 @@ function seedDefaultUsers() {
     saveUsers(users);
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+    // סנכרון מ-Firebase לפני טעינת הדף
+    if (typeof syncFromFirebase !== 'undefined') {
+        try { await syncFromFirebase(); } catch(e) {}
+    }
     seedDefaultUsers();
     seedDefaultRecipes();
     updateHeaderAuth();
