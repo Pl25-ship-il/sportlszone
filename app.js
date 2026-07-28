@@ -1053,3 +1053,9 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (document.getElementById('calc-goal') && user.goal) document.getElementById('calc-goal').value = user.goal;
     }
 });
+
+
+// ===== PWA SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sportlszone/sw.js').catch(() => {});
+}
