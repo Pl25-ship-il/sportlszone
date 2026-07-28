@@ -9,8 +9,33 @@
     <meta name="theme-color" content="#1a1a2e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SportZone">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
+
+<!-- iOS Install Banner -->
+<div id="ios-banner" style="display:none; background:#1a1a2e; color:#fff; padding:14px 16px; text-align:center; position:relative; z-index:999;">
+    <span style="font-size:14px;">📲 הוסף את SportZone למסך הבית — לחץ על <strong>⬆️ שתף</strong> ואז <strong>"הוסף למסך הבית"</strong></span>
+    <button onclick="document.getElementById('ios-banner').style.display='none'" style="background:none;border:none;color:#ffd700;font-size:20px;position:absolute;left:12px;top:50%;transform:translateY(-50%);cursor:pointer;">✕</button>
+</div>
+<script>
+(function() {
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.navigator.standalone;
+    if (isIOS && !isStandalone && !localStorage.getItem('ios-banner-closed')) {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('ios-banner').style.display = 'block';
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        const btn = document.querySelector('#ios-banner button');
+        if (btn) btn.addEventListener('click', function() {
+            localStorage.setItem('ios-banner-closed', '1');
+        });
+    });
+})();
+</script>
 
 <!-- Header -->
 <header class="site-header">
