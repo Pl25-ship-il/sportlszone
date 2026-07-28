@@ -1015,14 +1015,26 @@ function seedDefaultRecipes() {
 
 function seedDefaultUsers() {
     let users = getUsers();
+    const defaultUsers = [];
     if (!users.find(u => u.username === 'admin')) {
-        users = users.filter(u => u.username !== 'admin');
-        users.unshift({ username: 'admin', email: 'admin@sportzone.com', password: 'Admin1234', isAdmin: true, createdAt: new Date().toISOString() });
+        const admin = { username: 'admin', email: 'admin@sportzone.com', password: 'Admin1234', isAdmin: true, blocked: false, createdAt: new Date().toISOString() };
+        users.unshift(admin);
+        defaultUsers.push(admin);
     }
     if (!users.find(u => u.username === 'lior')) {
-        users.push({ username: 'lior', email: 'lior@sportzone.com', password: 'Lior1234', isAdmin: false, createdAt: new Date().toISOString() });
+        const lior = { username: 'lior', email: 'lior@sportzone.com', password: 'Lior1234', isAdmin: false, blocked: false, createdAt: new Date().toISOString() };
+        users.push(lior);
+        defaultUsers.push(lior);
     }
     saveUsers(users);
+    // שמור ב-Firebase אם לא קיים שם
+    if (defaultUsers.length > 0 && typeof fbSaveUser !== 'undefined') {
+        defaultUsers.forEach(u => {
+            fbGetUser(u.username).then(existing => {
+                if (!existing) fbSaveUser(u).catch(() => {});
+            }).catch(() => {});
+        });
+    }
 }
 
 document.addEventListener('DOMContentLoaded', async function() {
