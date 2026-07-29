@@ -984,7 +984,8 @@ function adminDeleteUser(username) {
 // ==================== INIT ====================
 
 function seedDefaultRecipes() {
-    if (getRecipes().length > 0) return;
+    const existing = getRecipes();
+    const existingIds = new Set(existing.map(r => r.id));
     const defaults = [
         {
             id: 1, title: 'פנקייק חלבון', category: 'ארוחת בוקר', cal: '320',
@@ -1089,7 +1090,8 @@ function seedDefaultRecipes() {
             instructions: 'יוצקים יוגורט לקערה. מסדרים מעל תותים חצויים ואגוזים. מטפטפים דבש ומפזרים קינמון. מגישים מיד כחטיף עשיר בחלבון ופרוביוטיקה.'
         }
     ];
-    saveRecipes(defaults);
+    const toAdd = defaults.filter(d => !existingIds.has(d.id));
+    if (toAdd.length > 0) saveRecipes([...existing, ...toAdd]);
 }
 
 function seedDefaultUsers() {
