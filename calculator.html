@@ -82,6 +82,26 @@
     </div>
 
     <div id="calc-result" style="display:none; margin-top:28px;"></div>
+
+    <!-- Food Calorie Counter -->
+    <div style="margin-top:40px;background:rgba(255,255,255,0.96);border-radius:14px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,0.2);">
+        <h3 style="color:#1a1a2e;margin-bottom:6px;">🍽️ מה אכלתי היום?</h3>
+        <p style="color:#666;font-size:13px;margin-bottom:18px;">חשב את סך הקלוריות שצרכת היום</p>
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <div style="flex:2;min-width:150px;">
+                <input list="food-datalist" id="food-name" placeholder="חפש מוצר..." style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:15px;">
+                <datalist id="food-datalist"></datalist>
+            </div>
+            <div style="flex:1;min-width:100px;">
+                <input type="number" id="food-grams" placeholder="כמות בגרמים" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:15px;">
+            </div>
+            <button type="button" class="btn-primary" onclick="addFoodItem()">הוסף</button>
+        </div>
+        <div id="food-log-list"></div>
+        <div style="margin-top:14px;padding:14px;background:#f0f9f0;border-radius:8px;text-align:center;">
+            <span style="font-size:18px;font-weight:bold;color:#1a1a2e;">סה"כ היום: <span id="food-total">0</span> קלוריות</span>
+        </div>
+    </div>
 </section>
 </div>
 

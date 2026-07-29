@@ -35,6 +35,7 @@
             <li><a href="#" onclick="showTab('recipes')" id="tab-recipes">🍽️ מתכונים</a></li>
             <li><a href="#" onclick="showTab('menus')" id="tab-menus">📋 תפריטים</a></li>
             <li><a href="#" onclick="showTab('users')" id="tab-users">👥 משתמשים</a></li>
+            <li><a href="#" onclick="showTab('sessions')" id="tab-sessions">📅 פגישות</a></li>
         </ul>
     </aside>
 
@@ -172,6 +173,25 @@
             <div id="users-list"></div>
         </div>
 
+        <!-- פגישות -->
+        <div id="panel-sessions" style="display:none">
+            <h2>ניהול פגישות קבוצתיות</h2>
+            <div class="admin-form">
+                <input type="text" id="session-title" placeholder="כותרת הפגישה">
+                <input type="text" id="session-trainer" placeholder="שם המאמן / תזונאי">
+                <select id="session-type">
+                    <option value="אימון">🏋️ אימון</option>
+                    <option value="הדרכת תזונה">🥗 הדרכת תזונה</option>
+                </select>
+                <input type="date" id="session-date">
+                <input type="time" id="session-time">
+                <input type="url" id="session-zoom" placeholder="קישור Zoom">
+                <input type="number" id="session-max" placeholder="מקסימום משתתפים" min="1">
+                <button type="button" class="btn-primary" onclick="addSession()">➕ הוסף פגישה</button>
+            </div>
+            <div id="admin-sessions-list" style="margin-top:24px;"></div>
+        </div>
+
     </main>
 </div>
 
@@ -181,7 +201,7 @@
 <script src="app.js"></script>
 <script>
 function showTab(tab) {
-    ['trainers','videos','embed','nutritionists','recipes','menus','users'].forEach(t => {
+    ['trainers','videos','embed','nutritionists','recipes','menus','users','sessions'].forEach(t => {
         document.getElementById('panel-' + t).style.display = 'none';
         document.getElementById('tab-' + t).classList.remove('active-tab');
     });
@@ -195,6 +215,7 @@ function showTab(tab) {
     if (tab === 'recipes') renderAdminRecipes();
     if (tab === 'menus') renderAdminMenus();
     if (tab === 'users') renderUsers();
+    if (tab === 'sessions') renderAdminSessions();
 }
 
 window.onload = function() {

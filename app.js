@@ -1049,6 +1049,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     seedDefaultUsers();
     seedDefaultRecipes();
+    seedDefaultSessions();
+    if (document.getElementById('sessions-grid')) renderSessions();
+    if (document.getElementById('progress-history')) renderProgress();
+    if (document.getElementById('food-log-list')) { renderFoodSearch(); renderFoodLog(); }
+    renderNotificationBell();
+    const progLink = document.getElementById('progress-link');
+    if (progLink && getCurrentUser()) progLink.style.display = 'inline';
     updateHeaderAuth();
     if (document.getElementById('trainers-grid')) renderTrainers();
     if (document.getElementById('videos-grid')) renderVideos();
@@ -1071,6 +1078,307 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 });
 
+
+// ==================== SESSIONS ====================
+
+function getSessions() { return JSON.parse(localStorage.getItem('sz_sessions') || '[]'); }
+function saveSessions(d) { localStorage.setItem('sz_sessions', JSON.stringify(d)); }
+
+function seedDefaultSessions() {
+    if (getSessions().length > 0) return;
+    const now = new Date();
+    const d1 = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
+    const d2 = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
+    const d3 = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    saveSessions([
+        { id: 1, title: 'אימון כוח קבוצתי', trainer: 'דני לוי', type: 'אימון', date: d1.toISOString().split('T')[0], time: '18:00', zoomLink: 'https://zoom.us/j/example1', maxParticipants: 10, registered: [] },
+        { id: 2, title: 'הרצאת תזונה לספורטאים', trainer: 'מיכל כהן', type: 'הדרכת תזונה', date: d2.toISOString().split('T')[0], time: '20:00', zoomLink: 'https://zoom.us/j/example2', maxParticipants: 20, registered: [] },
+        { id: 3, title: 'אימון ריצה מתקדם', trainer: 'יוסי אברהם', type: 'אימון', date: d3.toISOString().split('T')[0], time: '07:00', zoomLink: 'https://zoom.us/j/example3', maxParticipants: 15, registered: [] }
+    ]);
+}
+
+function renderSessions() {
+    const el = document.getElementById('sessions-grid');
+    if (!el) return;
+    const sessions = getSessions();
+    const user = getCurrentUser();
+    if (sessions.length === 0) { el.innerHTML = '<p style="color:#ccc;text-align:center;">אין פגישות קרובות.</p>'; return; }
+    el.innerHTML = sessions.map(s => {
+        const isRegistered = user && s.registered.includes(user.username);
+        const isFull = s.registered.length >= s.maxParticipants;
+        const dateStr = new Date(s.date).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+        return `<div class="session-card">
+            <div class="session-type-badge">${s.type === 'אימון' ? '🏋️ אימון' : '🥗 הדרכת תזונה'}</div>
+            <h3>${s.title}</h3>
+            <p class="session-trainer">👤 ${s.trainer}</p>
+            <p class="session-date">📅 ${dateStr} | 🕐 ${s.time}</p>
+            <p class="session-spots">${isFull ? '🔴 מלא' : `✅ ${s.maxParticipants - s.registered.length} מקומות פנויים`}</p>
+            ${user ? (isRegistered
+                ? `<a href="${s.zoomLink}" target="_blank" class="btn-primary" style="display:inline-block;margin-top:12px;">🎥 כניסה לפגישה</a>`
+                : isFull ? `<button class="btn-logout" style="margin-top:12px;" disabled>מלא</button>`
+                : `<button class="btn-primary" style="margin-top:12px;" onclick="registerToSession(${s.id})">הירשם לפגישה</button>`)
+                : `<a href="login.html" class="btn-login" style="display:inline-block;margin-top:12px;">התחבר להרשמה</a>`}
+        </div>`;
+    }).join('');
+}
+
+function registerToSession(id) {
+    const user = getCurrentUser();
+    if (!user) { window.location.href = 'login.html'; return; }
+    const sessions = getSessions();
+    const idx = sessions.findIndex(s => s.id === id);
+    if (idx === -1) return;
+    if (sessions[idx].registered.includes(user.username)) { alert('כבר רשום לפגישה זו!'); return; }
+    if (sessions[idx].registered.length >= sessions[idx].maxParticipants) { alert('הפגישה מלאה!'); return; }
+    sessions[idx].registered.push(user.username);
+    saveSessions(sessions);
+    addNotificationToAll(`נרשמת לפגישה: ${sessions[idx].title} בתאריך ${sessions[idx].date}`);
+    renderSessions();
+    alert('נרשמת בהצלחה! 🎉');
+}
+
+function addSession() {
+    const title = document.getElementById('session-title').value.trim();
+    const trainer = document.getElementById('session-trainer').value.trim();
+    const type = document.getElementById('session-type').value;
+    const date = document.getElementById('session-date').value;
+    const time = document.getElementById('session-time').value;
+    const zoom = document.getElementById('session-zoom').value.trim();
+    const max = parseInt(document.getElementById('session-max').value);
+    if (!title || !trainer || !date || !time || !zoom || !max) { alert('יש למלא את כל השדות'); return; }
+    const sessions = getSessions();
+    const newSession = { id: Date.now(), title, trainer, type, date, time, zoomLink: zoom, maxParticipants: max, registered: [] };
+    sessions.push(newSession);
+    saveSessions(sessions);
+    addNotificationToAll(`פגישה חדשה: ${title} בתאריך ${date} בשעה ${time}`);
+    document.getElementById('session-title').value = '';
+    document.getElementById('session-trainer').value = '';
+    document.getElementById('session-zoom').value = '';
+    document.getElementById('session-max').value = '';
+    renderAdminSessions();
+    alert('הפגישה נוספה בהצלחה!');
+}
+
+function deleteSession(id) {
+    if (!confirm('למחוק פגישה זו?')) return;
+    saveSessions(getSessions().filter(s => s.id !== id));
+    renderAdminSessions();
+}
+
+function renderAdminSessions() {
+    const el = document.getElementById('admin-sessions-list');
+    if (!el) return;
+    const sessions = getSessions();
+    if (sessions.length === 0) { el.innerHTML = '<p style="color:#888;">אין פגישות.</p>'; return; }
+    el.innerHTML = `<table class="users-table" style="margin-top:16px;">
+        <thead><tr><th>כותרת</th><th>מאמן</th><th>תאריך</th><th>שעה</th><th>רשומים</th><th>פעולות</th></tr></thead>
+        <tbody>${sessions.map(s => `<tr>
+            <td>${s.title}</td><td>${s.trainer}</td><td>${s.date}</td><td>${s.time}</td>
+            <td>${s.registered.length}/${s.maxParticipants}</td>
+            <td><button onclick="deleteSession(${s.id})" style="background:#e74c3c;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;">מחק</button></td>
+        </tr>`).join('')}</tbody></table>`;
+}
+
+// ==================== NOTIFICATIONS ====================
+
+function getNotifications() {
+    const user = getCurrentUser();
+    if (!user) return [];
+    return JSON.parse(localStorage.getItem(`sz_notif_${user.username}`) || '[]');
+}
+
+function saveNotifications(notifs) {
+    const user = getCurrentUser();
+    if (!user) return;
+    localStorage.setItem(`sz_notif_${user.username}`, JSON.stringify(notifs));
+}
+
+function addNotificationToAll(message) {
+    const users = getUsers();
+    const notif = { id: Date.now(), message, read: false, date: new Date().toISOString() };
+    users.forEach(u => {
+        const key = `sz_notif_${u.username}`;
+        const existing = JSON.parse(localStorage.getItem(key) || '[]');
+        existing.unshift(notif);
+        localStorage.setItem(key, JSON.stringify(existing.slice(0, 20)));
+    });
+    renderNotificationBell();
+}
+
+function renderNotificationBell() {
+    const bell = document.getElementById('notif-bell');
+    if (!bell) return;
+    const user = getCurrentUser();
+    if (!user) { bell.style.display = 'none'; return; }
+    bell.style.display = 'inline-block';
+    const notifs = getNotifications();
+    const unread = notifs.filter(n => !n.read).length;
+    bell.innerHTML = `<span onclick="toggleNotifDropdown()" style="cursor:pointer;font-size:20px;position:relative;">
+        🔔<span id="notif-count" style="display:${unread > 0 ? 'inline' : 'none'};background:#e74c3c;color:#fff;font-size:11px;border-radius:50%;padding:1px 5px;position:absolute;top:-6px;right:-8px;">${unread}</span>
+    </span>
+    <div id="notif-dropdown" style="display:none;position:absolute;left:0;top:36px;background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.15);width:300px;z-index:1000;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="color:#1a1a2e;">התרעות</strong>
+            <button onclick="markAllRead()" style="background:none;border:none;color:#3498db;cursor:pointer;font-size:13px;">סמן הכל כנקרא</button>
+        </div>
+        ${notifs.slice(0, 5).map(n => `<div style="padding:8px;border-radius:6px;margin-bottom:6px;background:${n.read ? '#f8f9fa' : '#eaf4fb'};font-size:13px;color:#333;">
+            ${n.read ? '' : '<span style="color:#3498db;font-weight:bold;">● </span>'}${n.message}
+            <div style="font-size:11px;color:#aaa;margin-top:3px;">${new Date(n.date).toLocaleDateString('he-IL')}</div>
+        </div>`).join('') || '<p style="color:#aaa;text-align:center;font-size:13px;">אין התרעות</p>'}
+    </div>`;
+}
+
+function toggleNotifDropdown() {
+    const d = document.getElementById('notif-dropdown');
+    if (!d) return;
+    const isOpen = d.style.display === 'block';
+    d.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) {
+        const notifs = getNotifications().map(n => ({ ...n, read: true }));
+        saveNotifications(notifs);
+        setTimeout(() => { const c = document.getElementById('notif-count'); if (c) c.style.display = 'none'; }, 300);
+    }
+}
+
+function markAllRead() {
+    saveNotifications(getNotifications().map(n => ({ ...n, read: true })));
+    renderNotificationBell();
+}
+
+// ==================== PROGRESS TRACKING ====================
+
+function getProgress() {
+    const user = getCurrentUser();
+    if (!user) return [];
+    return JSON.parse(localStorage.getItem(`sz_progress_${user.username}`) || '[]');
+}
+
+function saveProgress(entries) {
+    const user = getCurrentUser();
+    if (!user) return;
+    localStorage.setItem(`sz_progress_${user.username}`, JSON.stringify(entries));
+}
+
+function addProgressEntry() {
+    const weight = parseFloat(document.getElementById('prog-weight').value);
+    const chest = parseFloat(document.getElementById('prog-chest').value) || null;
+    const waist = parseFloat(document.getElementById('prog-waist').value) || null;
+    const hips = parseFloat(document.getElementById('prog-hips').value) || null;
+    const notes = document.getElementById('prog-notes').value.trim();
+    if (!weight) { alert('יש להזין לפחות משקל'); return; }
+    const entries = getProgress();
+    const today = new Date().toISOString().split('T')[0];
+    entries.unshift({ date: today, weight, chest, waist, hips, notes });
+    saveProgress(entries);
+    renderProgress();
+    document.getElementById('prog-weight').value = '';
+    document.getElementById('prog-chest').value = '';
+    document.getElementById('prog-waist').value = '';
+    document.getElementById('prog-hips').value = '';
+    document.getElementById('prog-notes').value = '';
+    alert('הנתונים נשמרו! 💪');
+}
+
+function renderProgress() {
+    const el = document.getElementById('progress-history');
+    if (!el) return;
+    const entries = getProgress();
+    if (entries.length === 0) { el.innerHTML = '<p style="color:#888;text-align:center;">אין רשומות עדיין. הוסף את הנתונים הראשונים שלך!</p>'; return; }
+
+    // השוואה לחודש קודם
+    const now = new Date();
+    const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()).toISOString().split('T')[0];
+    const lastMonthEntry = entries.find(e => e.date <= monthAgo);
+    const current = entries[0];
+
+    let compareHtml = '';
+    if (lastMonthEntry) {
+        const diff = (current.weight - lastMonthEntry.weight).toFixed(1);
+        const color = diff < 0 ? '#27ae60' : diff > 0 ? '#e74c3c' : '#888';
+        const arrow = diff < 0 ? '▼' : diff > 0 ? '▲' : '—';
+        compareHtml = `<div style="background:#fff;border-radius:12px;padding:20px;margin-bottom:24px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+            <h3 style="color:#1a1a2e;margin-bottom:12px;">📊 השוואה לחודש קודם</h3>
+            <div style="display:flex;gap:24px;flex-wrap:wrap;">
+                <div><span style="color:#888;font-size:13px;">לפני חודש</span><br><strong>${lastMonthEntry.weight} ק"ג</strong></div>
+                <div><span style="color:#888;font-size:13px;">היום</span><br><strong>${current.weight} ק"ג</strong></div>
+                <div><span style="color:#888;font-size:13px;">שינוי</span><br><strong style="color:${color}">${arrow} ${Math.abs(diff)} ק"ג</strong></div>
+            </div>
+        </div>`;
+    }
+
+    el.innerHTML = compareHtml + `<table class="users-table">
+        <thead><tr><th>תאריך</th><th>משקל</th><th>חזה</th><th>מותניים</th><th>ירכיים</th><th>הערות</th></tr></thead>
+        <tbody>${entries.map(e => `<tr>
+            <td>${new Date(e.date).toLocaleDateString('he-IL')}</td>
+            <td>${e.weight} ק"ג</td>
+            <td>${e.chest || '-'}</td><td>${e.waist || '-'}</td><td>${e.hips || '-'}</td>
+            <td>${e.notes || '-'}</td>
+        </tr>`).join('')}</tbody></table>`;
+}
+
+// ==================== FOOD CALORIE COUNTER ====================
+
+const FOOD_DB = {
+    'חזה עוף': 165, 'סלמון': 208, 'טונה': 116, 'ביצה': 155, 'גבינה צהובה': 402,
+    'קוטג׳': 98, 'יוגורט יווני': 59, 'חלב': 42, 'אורז לבן מבושל': 130, 'פסטה מבושלת': 131,
+    'לחם מלא': 247, 'קינואה מבושלת': 120, 'שיבולת שועל': 389, 'בטטה מבושלת': 86,
+    'תפוח אדמה': 77, 'ברוקולי': 34, 'תרד': 23, 'גזר': 41, 'עגבנייה': 18,
+    'מלפפון': 16, 'אבוקדו': 160, 'בננה': 89, 'תפוח': 52, 'תות שדה': 32,
+    'אגוזי מלך': 654, 'שקדים': 579, 'חמאת בוטנים': 588, 'שמן זית': 884,
+    'חומוס': 166, 'עדשים מבושלות': 116, 'שעועית שחורה': 132, 'טחינה': 595,
+    'אבקת חלבון': 370, 'שוקולד מריר 85%': 598, 'דבש': 304
+};
+
+function renderFoodSearch() {
+    const datalist = document.getElementById('food-datalist');
+    if (!datalist) return;
+    datalist.innerHTML = Object.keys(FOOD_DB).map(f => `<option value="${f}">`).join('');
+}
+
+function getTodayFoodLog() {
+    const today = new Date().toISOString().split('T')[0];
+    return JSON.parse(localStorage.getItem(`sz_food_log_${today}`) || '[]');
+}
+
+function saveTodayFoodLog(log) {
+    const today = new Date().toISOString().split('T')[0];
+    localStorage.setItem(`sz_food_log_${today}`, JSON.stringify(log));
+}
+
+function addFoodItem() {
+    const name = document.getElementById('food-name').value.trim();
+    const grams = parseFloat(document.getElementById('food-grams').value);
+    if (!name || !grams) { alert('יש להזין שם מוצר וכמות'); return; }
+    const per100 = FOOD_DB[name];
+    if (!per100) { alert('מוצר לא נמצא במאגר. נסה שם אחר.'); return; }
+    const cal = Math.round(per100 * grams / 100);
+    const log = getTodayFoodLog();
+    log.push({ name, grams, cal });
+    saveTodayFoodLog(log);
+    renderFoodLog();
+    document.getElementById('food-name').value = '';
+    document.getElementById('food-grams').value = '';
+}
+
+function removeFoodItem(idx) {
+    const log = getTodayFoodLog();
+    log.splice(idx, 1);
+    saveTodayFoodLog(log);
+    renderFoodLog();
+}
+
+function renderFoodLog() {
+    const el = document.getElementById('food-log-list');
+    if (!el) return;
+    const log = getTodayFoodLog();
+    const total = log.reduce((s, i) => s + i.cal, 0);
+    if (log.length === 0) { el.innerHTML = '<p style="color:#888;text-align:center;">לא הוספת אוכל עדיין היום.</p>'; document.getElementById('food-total').textContent = '0'; return; }
+    el.innerHTML = `<table class="users-table"><thead><tr><th>מוצר</th><th>כמות</th><th>קלוריות</th><th></th></tr></thead><tbody>
+        ${log.map((item, i) => `<tr><td>${item.name}</td><td>${item.grams}ג׳</td><td>${item.cal}</td>
+        <td><button onclick="removeFoodItem(${i})" style="background:#e74c3c;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;">✕</button></td></tr>`).join('')}
+    </tbody></table>`;
+    document.getElementById('food-total').textContent = total;
+}
 
 // ===== PWA SERVICE WORKER =====
 if ('serviceWorker' in navigator) {
